@@ -62,6 +62,7 @@ internal sealed class AnaForm : Form
     private bool _editorDolduruluyor;    // editoru kod dolduruyorsa TextChanged "kullanici yazdi" sayilmaz
     private bool _listeYenileniyor;      // liste kodla yenilenirken secim olayi islenmez
     private bool _sonKayitHatali;        // ardisik kayit hatalarinda mesaj kutusu bir kez acilir
+    private bool _kategorileriDolduruyor; // filtre kutusu kodla dolduruluyorken "kullanici filtreyi degistirdi" sayilmaz
 
     public AnaForm(NotDefteri defter, NotDeposu depo, OtomatikKaydedici kaydedici, IGunlukcu gunlukcu)
     {
@@ -147,8 +148,8 @@ internal sealed class AnaForm : Form
         panel.Controls.Add(dugmeler);
         _liste.BringToFront();
 
-        _arama.TextChanged += (_, _) => ListeyiYenile();
-        _kategoriFiltresi.SelectedIndexChanged += (_, _) => ListeyiYenile();
+        _arama.TextChanged += (_, _) => FiltreDegisti();
+        _kategoriFiltresi.SelectedIndexChanged += (_, _) => FiltreDegisti();
         _liste.SelectedIndexChanged += (_, _) => ListeSecimiDegisti();
         _liste.KeyDown += (_, e) =>
         {
@@ -500,6 +501,32 @@ internal sealed class AnaForm : Form
             : $"{notlar.Count} / {_defter.Notlar.Count} not gösteriliyor";
     }
 
+    // Arama/kategori degisti: acik not artik listede yoksa ilk sonuc acilir, sonuc yoksa editor bosalir
+    // (Ali'nin denemesi: filtrede gorunmeyen not sagda acik kaliyordu). Sadece kullanici filtreyi degistirince;
+    // yazarken notun kategorisi degisip filtreden cikarsa editor yerinde kalir.
+    private void FiltreDegisti()
+    {
+        if (_kategorileriDolduruyor)
+        {
+            return;
+        }
+        BekleyenDuzenlemeyiUygula();
+        ListeyiYenile();
+        bool aciNotListede = _liste.Items.Cast<ListViewItem>().Any(s => (Guid)s.Tag! == _seciliId);
+        if (aciNotListede)
+        {
+            return;
+        }
+        if (_liste.Items.Count > 0)
+        {
+            NotuSec((Guid)_liste.Items[0].Tag!);
+        }
+        else
+        {
+            EditoruGoster(null);
+        }
+    }
+
     private void SutunlariAyarla()
     {
         int kategori = LogicalToDeviceUnits(85), tarih = LogicalToDeviceUnits(115);
@@ -512,6 +539,7 @@ internal sealed class AnaForm : Form
     {
         IReadOnlyList<string> kategoriler = _defter.Kategoriler();
         string? secili = _kategoriFiltresi.SelectedIndex > 0 ? (string)_kategoriFiltresi.SelectedItem! : null;
+        _kategorileriDolduruyor = true;
         _kategoriFiltresi.BeginUpdate();
         _kategoriFiltresi.Items.Clear();
         _kategoriFiltresi.Items.Add(TumKategoriler);
@@ -522,6 +550,11 @@ internal sealed class AnaForm : Form
         int sira = secili is null ? 0 : _kategoriFiltresi.Items.IndexOf(secili);
         _kategoriFiltresi.SelectedIndex = sira < 0 ? 0 : sira;
         _kategoriFiltresi.EndUpdate();
+        _kategorileriDolduruyor = false;
+        if (sira < 0)
+        {
+            ListeyiYenile();   // secili kategori artik yok: "Tum kategoriler"e donuldu
+        }
 
         // Editordeki kategori kutusu: liste guncellenir, yazilan metin korunur.
         bool onceki = _editorDolduruluyor;
