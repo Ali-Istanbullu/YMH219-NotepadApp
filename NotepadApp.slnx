@@ -4,6 +4,8 @@
     <Project Path="src/NotepadApp.WinForms/NotepadApp.WinForms.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/NotepadApp.PerformanceTests/NotepadApp.PerformanceTests.csproj" />
+    <Project Path="tests/NotepadApp.SmokeTests/NotepadApp.SmokeTests.csproj" />
     <Project Path="tests/NotepadApp.UnitTests/NotepadApp.UnitTests.csproj" />
   </Folder>
 </Solution>
