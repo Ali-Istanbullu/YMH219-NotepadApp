@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Smoke testleri: "uygulama gercekten calisiyor mu?"
+       - DI kayitlari eksiksiz mi, exe acilip kapaniyor mu (her Windows'ta, CI dahil)
+       - Otomatik kayit gercek dosyaya yaziyor mu, yeniden acinca notlar geliyor mu
+       - Bozuk not dosyasiyla exe cokmeden acilip dosyayi kenara aliyor mu -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\NotepadApp.WinForms\NotepadApp.WinForms.csproj" />
+  </ItemGroup>
+
+</Project>
