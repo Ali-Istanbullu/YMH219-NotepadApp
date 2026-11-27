@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NotepadApp.Core/NotepadApp.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NotepadApp.UnitTests/NotepadApp.UnitTests.csproj" />
+  </Folder>
+</Solution>
